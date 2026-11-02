@@ -39,6 +39,10 @@ function dispatchPaste(data: unknown) {
   dispatchWithData('paste', 'clipboardData', data);
 }
 
+function selectFile(file: File) {
+  fireEvent.change(screen.getByLabelText('画像ファイル'), { target: { files: [file] } });
+}
+
 function submitImageUrl(value: string) {
   const input = screen.getByRole<HTMLInputElement>('textbox', { name: '画像の URL' });
   fireEvent.change(input, { target: { value } });
@@ -136,6 +140,38 @@ describe('Lens panel', () => {
     dispatchPaste(fakeDataTransfer([imageFile]));
 
     expect(submittedForm()).toMatchObject({ action: 'https://lens.google.com/v3/upload' });
+  });
+
+  it('opens the file picker from the button', () => {
+    const click = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => undefined);
+    openPanel();
+
+    fireEvent.click(screen.getByRole('button', { name: 'ファイルを選択' }));
+
+    expect(click.mock.contexts[0]).toBe(screen.getByLabelText('画像ファイル'));
+    click.mockRestore();
+  });
+
+  it('uploads a selected image', () => {
+    openPanel();
+
+    selectFile(imageFile);
+
+    expect(submittedForm()).toMatchObject({
+      action: 'https://lens.google.com/v3/upload',
+      method: 'post',
+      enctype: 'multipart/form-data',
+    });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('shows an error when the selected file is not an image', () => {
+    openPanel();
+
+    selectFile(textFile);
+
+    expect(submit).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert').textContent).toContain('画像ファイル');
   });
 
   it('does not move focus to the URL input when opened', () => {

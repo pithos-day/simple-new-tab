@@ -1,4 +1,4 @@
-import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { type ChangeEvent, type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import {
   findImageFile,
   type ImageSource,
@@ -14,6 +14,7 @@ interface LensPanelProps {
 
 export default function LensPanel({ id, onClose }: LensPanelProps) {
   const urlInputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState('');
 
@@ -77,6 +78,18 @@ export default function LensPanel({ id, onClose }: LensPanelProps) {
     return () => controller.abort();
   }, [onClose, searchAndClose]);
 
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const { files } = event.target;
+    const file = files && findImageFile({ files });
+
+    // accept は「すべてのファイル」に切り替えられるため、画像以外も選択されうる。
+    if (file) {
+      searchAndClose({ type: 'file', file });
+    } else {
+      setError('画像ファイルを選択してください');
+    }
+  };
+
   const handleUrlSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -92,6 +105,17 @@ export default function LensPanel({ id, onClose }: LensPanelProps) {
     <div className="lens-panel" id={id} role="dialog" aria-label="Google レンズで画像を検索">
       <p className="lens-drop" data-dragging={isDragging}>
         画像をドラッグ＆ドロップ、または貼り付け
+        <button type="button" className="lens-file" onClick={() => fileInputRef.current?.click()}>
+          ファイルを選択
+        </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          aria-label="画像ファイル"
+          hidden
+          onChange={handleFileChange}
+        />
       </p>
       <form className="lens-url" onSubmit={handleUrlSubmit}>
         <input

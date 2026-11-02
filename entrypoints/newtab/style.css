@@ -139,6 +139,8 @@ body {
   min-height: 240px;
   padding: 16px;
   margin: 0;
+  gap: 12px;
+  place-content: center;
   place-items: center;
   border: 2px dashed var(--border-color);
   border-radius: 12px;
@@ -155,6 +157,7 @@ body {
   gap: 8px;
 }
 
+.lens-file,
 .lens-url input,
 .lens-url button {
   padding: 10px 16px;
@@ -170,11 +173,13 @@ body {
   background: rgba(128, 128, 128, 0.1);
 }
 
+.lens-file,
 .lens-url button {
   background: transparent;
   cursor: pointer;
 }
 
+.lens-file:hover,
 .lens-url button:hover {
   background: var(--hover-bg);
 }
