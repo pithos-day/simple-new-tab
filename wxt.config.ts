@@ -1,5 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs';
-import path from 'node:path';
+import { readFileSync } from 'node:fs';
 import license from 'rollup-plugin-license';
 import { defineConfig } from 'wxt';
 import { NOTICES_FILE, type NoticeDependency, renderNotices } from './scripts/notices';
@@ -65,7 +64,6 @@ export default defineConfig({
       }
 
       const contents = renderNotices([...bundledDependencies, CHROMIUM_FAVICON_NOTICE]);
-      writeFileSync(path.resolve(wxt.config.root, NOTICES_FILE), contents, 'utf8');
 
       const generatedFile = {
         relativeDest: NOTICES_FILE,

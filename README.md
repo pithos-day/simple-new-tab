@@ -99,7 +99,6 @@ Chromium が起動し、拡張機能が読み込まれた状態で開発でき�
 │       └── style.css
 ├── tests/                   # Vitest
 ├── scripts/notices.ts       # 第三者ライセンスの整形
-├── THIRD_PARTY_NOTICES.txt  # ビルド時に生成する第三者ライセンス一覧
 ├── assets/icon.svg          # 拡張機能アイコンの原本
 ├── assets/chromium-LICENSE  # favicon の元画像のライセンス
 ├── public/icon/             # 16 / 32 / 48 / 96 / 128 px の PNG
@@ -128,18 +127,16 @@ Chromium が起動し、拡張機能が読み込まれた状態で開発でき�
 
 ## 第三者ライセンス
 
-`pnpm build` は、実際にバンドルされた第三者パッケージの `LICENSE` / `NOTICE` を収集し、リポジトリ直下の `THIRD_PARTY_NOTICES.txt` を生成します。生成物はビルド出力にもコピーされ、配布 ZIP に同梱されます。
+`pnpm build` は、実際にバンドルされた第三者パッケージの `LICENSE` / `NOTICE` を収集し、ビルド出力に `THIRD_PARTY_NOTICES.txt` を生成します。このファイルは配布 ZIP に同梱されます。リポジトリにはコミットしません。
 
 - 対象はバンドルに含まれたコードのみです。ビルドに含まれない devDependencies は対象外ですが、WXT のランタイムのようにバンドルされる devDependency は対象になります
 - tree-shake で消えた依存は含まれません
 - ライセンス本文が見つからないパッケージがある場合、ビルドは失敗します
-- 依存を追加・更新したら `pnpm build` を実行し、`THIRD_PARTY_NOTICES.txt` の差分をコミットしてください
-- CI はビルド後の `THIRD_PARTY_NOTICES.txt` に差分がないか確認します
 
 ## チェック
 
-Husky の `pre-commit` で `lint-staged` が実行され、ステージしたファイルに Biome と ESLint の自動修正がかかります。GitHub Actions では push / pull request 時に `pnpm check` と `pnpm build` / `pnpm zip` を実行し、`THIRD_PARTY_NOTICES.txt` が最新かどうかも検証します。
+Husky の `pre-commit` で `lint-staged` が実行され、ステージしたファイルに Biome と ESLint の自動修正がかかります。GitHub Actions では push / pull request 時に `pnpm check` と `pnpm build` / `pnpm zip` を実行します。
 
 ## ライセンス
 
-このプロジェクトは MIT ライセンスです。配布物に含まれる第三者ソフトウェアのライセンスは [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) にまとめています。
+このプロジェクトは MIT ライセンスです。配布物に含まれる第三者ソフトウェアのライセンスは、配布 ZIP 内の `THIRD_PARTY_NOTICES.txt` にまとめています。
